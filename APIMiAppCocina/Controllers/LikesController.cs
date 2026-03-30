@@ -33,6 +33,18 @@ namespace APIMiAppCocina.Controllers
             return like;
         }
 
+        // GET: api/likes/usuario/5
+        [HttpGet("usuario/{usuarioId}")]
+        public async Task<ActionResult<IEnumerable<Like>>> GetLikesUsuario(int usuarioId)
+        {
+            var likes = await _context.Likes
+                .Where(l => l.UsuarioId == usuarioId)
+                .ToListAsync();
+
+            return likes;
+        }
+
+
         // POST: api/likes
         [HttpPost]
         public async Task<ActionResult<Like>> PostLike(Like like)
@@ -44,10 +56,12 @@ namespace APIMiAppCocina.Controllers
         }
 
         // DELETE: api/likes/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteLike(int id)
+        [HttpDelete]
+        public async Task<IActionResult> DeleteLike(int usuarioId, int recetaId)
         {
-            var like = await _context.Likes.FindAsync(id);
+            var like = await _context.Likes
+                .FirstOrDefaultAsync(l => l.UsuarioId == usuarioId && l.RecetaId == recetaId);
+
             if (like == null)
                 return NotFound();
 
